@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Customer\HomeController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\BarangController;
+use App\Http\Controllers\Admin\VerifikasiKtpController;
 use App\Http\Controllers\Customer\PesananController;
 use App\Http\Controllers\Admin\PemesananController;
 
@@ -27,11 +28,16 @@ Route::middleware('auth')->group(function () {
 Route::middleware('guest')->group(function () {
     // Rute Registrasi
     Route::get('/register', [AuthController::class, 'showRegistrationForm'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1')->name('register.submit');
+
+    Route::get('/verifikasi-email', [AuthController::class, 'showEmailVerificationForm'])->name('verification.email.form');
+    Route::post('/verifikasi-email', [AuthController::class, 'verifyEmail'])->middleware('throttle:10,1')->name('verification.email.verify');
+    Route::post('/verifikasi-email/kirim-ulang', [AuthController::class, 'resendEmailVerificationCode'])->middleware('throttle:3,1')->name('verification.email.resend');
+    Route::view('/verifikasi-menunggu', 'auth.pending-verification')->name('verification.pending');
 
     // Rute Login
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.submit');
 
     // Rute Lupa & Reset Password
     Route::get('/forgot-password', [AuthController::class, 'showLinkRequestForm'])->name('password.request');
@@ -58,8 +64,10 @@ Route::middleware(['auth', 'role:admin'])
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-        // Rute placeholder agar link menu sidebar admin tidak error saat dirender
-        Route::view('/verifikasi-ktp', 'admin.dashboard')->name('ktp.index');
+        Route::get('/verifikasi-ktp', [VerifikasiKtpController::class, 'index'])->name('ktp.index');
+        Route::get('/verifikasi-ktp/{user}/foto', [VerifikasiKtpController::class, 'photo'])->name('ktp.photo');
+        Route::post('/verifikasi-ktp/{user}/setujui', [VerifikasiKtpController::class, 'approve'])->name('ktp.approve');
+        Route::post('/verifikasi-ktp/{user}/tolak', [VerifikasiKtpController::class, 'reject'])->name('ktp.reject');
         Route::get('/pemesanan', [PemesananController::class, 'index'])->name('pesanan.index');
         //Route::view('/barang', 'admin.dashboard')->name('barang.index');
         Route::resource('barang', BarangController::class)->except(['show']);

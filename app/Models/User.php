@@ -20,22 +20,30 @@ class User extends Authenticatable
     protected $fillable = [
         'nama',
         'email',
+        'email_verified_at',
         'kata_sandi',
         'peran',
         'nomor_telepon',
         'berkas_ktp',
         'status_verifikasi',
         'alasan_penolakan',
+        'kode_verifikasi_email',
+        'kode_verifikasi_email_kedaluwarsa_pada',
+        'percobaan_verifikasi_email',
     ];
 
     protected $hidden = [
         'kata_sandi',
+        'kode_verifikasi_email',
     ];
 
     protected function casts(): array
     {
         return [
             'kata_sandi' => 'hashed',
+            'email_verified_at' => 'datetime',
+            'kode_verifikasi_email_kedaluwarsa_pada' => 'datetime',
+            'percobaan_verifikasi_email' => 'integer',
         ];
     }
 

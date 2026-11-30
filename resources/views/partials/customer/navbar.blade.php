@@ -45,7 +45,7 @@
             {{-- Aksi Autentikasi --}}
             <div class="flex items-center space-x-3">
                 @auth
-                    @if (auth()->user()->role === 'admin')
+                    @if (auth()->user()->peran === 'admin')
                         <a href="{{ url('/admin/dashboard') }}"
                             class="px-5 py-2.5 text-sm font-bold text-white bg-[#1E3A8A] rounded-xl shadow-md hover:bg-blue-900 transition transform hover:-translate-y-0.5">
                             Dashboard Admin

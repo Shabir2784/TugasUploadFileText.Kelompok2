@@ -36,6 +36,38 @@ Aplikasi web penyewaan perlengkapan acara berbasis **Laravel 11** dan **MySQL** 
    php artisan serve
    ```
 
+## Verifikasi Pendaftaran dan Email
+
+Pendaftaran pelanggan memerlukan verifikasi email dengan kode sekali pakai yang berlaku 10 menit, kemudian pemeriksaan KTP oleh admin. Jika email sudah terdaftar, kode dikirim ke alamat tersebut; setelah dikonfirmasi, pengajuan pelanggan diperbarui dan dikembalikan ke antrean verifikasi KTP. Pengguna melihat halaman tunggu setelah email terkonfirmasi dan baru dapat login setelah admin menyetujui KTP. Foto KTP disimpan pada disk privat `local`, hanya dapat dilihat admin, dan dihapus setelah persetujuan atau penolakan. Penolakan dikirim ke alamat email terverifikasi dan akun dihapus agar pengguna dapat mendaftar ulang.
+
+Atur pengiriman email pada `.env` agar kode verifikasi dan pemberitahuan penolakan diterima melalui email:
+
+```env
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtp
+MAIL_HOST=...
+MAIL_PORT=...
+MAIL_USERNAME=...
+MAIL_PASSWORD=...
+MAIL_FROM_ADDRESS=...
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+Mail transport bawaan `log` hanya mencatat email untuk pengembangan dan tidak mengirimkannya ke kotak masuk. Untuk Gmail, aktifkan verifikasi 2 langkah pada akun pengirim, buat App Password, lalu isi konfigurasi berikut di `.env` (jangan gunakan password login Gmail biasa):
+
+```env
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=alamat-pengirim@gmail.com
+MAIL_PASSWORD=app-password-gmail
+MAIL_FROM_ADDRESS=alamat-pengirim@gmail.com
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+Setelah menyimpan `.env`, jalankan `php artisan config:clear` dan mulai ulang server Laravel. Jangan bagikan App Password atau commit `.env`. Untuk mode lokal `log`, kode OTP tersedia di `storage/logs/laravel.log`, bukan di inbox.
+
 ---
 
 ## 🤝 Panduan Kerja Sama Tim Menggunakan Git & GitHub

@@ -8,11 +8,8 @@
             <h2 class="text-2xl font-black text-[#1E3A8A] mb-6 text-center">Login</h2>
 
             @if (session('success'))
-                <div class="bg-amber-50 p-4 rounded-xl mb-6 border border-amber-200 text-center">
-                    <span class="text-amber-800 font-bold text-xs bg-amber-200/80 px-3 py-1 rounded-full uppercase tracking-wide">
-                        Menunggu Verifikasi KTP
-                    </span>
-                    <p class="text-slate-700 text-sm mt-3">{{ session('success') }}</p>
+                <div role="status" class="bg-blue-50 p-4 rounded-xl mb-6 border border-blue-200 text-center">
+                    <p class="text-blue-900 text-sm">{{ session('success') }}</p>
                 </div>
             @endif
 

@@ -24,6 +24,7 @@ class User extends Authenticatable
         'kata_sandi',
         'peran',
         'nomor_telepon',
+        'foto_profil',
         'berkas_ktp',
         'status_verifikasi',
         'alasan_penolakan',

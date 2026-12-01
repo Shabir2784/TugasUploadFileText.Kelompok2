@@ -10,6 +10,7 @@ use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\CatalogController;
 use App\Http\Controllers\Customer\HomeController;
 use App\Http\Controllers\Customer\PesananController;
+use App\Http\Controllers\Customer\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 // Rute Halaman Utama (Katalog) bisa diakses siapa saja, termasuk pengguna yang belum login
@@ -72,6 +73,19 @@ Route::middleware('auth')->group(function () {
 
     // Rute logout global (mendukung POST dari form Blade maupun GET)
     Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Profil Pembeli
+    // Profil Pembeli
+    Route::middleware('role:pelanggan')->group(function () {
+        Route::get('/profil', [ProfileController::class, 'index'])->name('profil.index');
+        Route::put('/profil', [ProfileController::class, 'update'])->name('profil.update');
+        // Halaman Update Password
+        Route::get('/profil/password', [ProfileController::class, 'editPassword'])->name('profil.password');
+        // Proses Update Password
+        Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password.update');
+    });
+    
+
 });
 
 // Khusus Panel Admin

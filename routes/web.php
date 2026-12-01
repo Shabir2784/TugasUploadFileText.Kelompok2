@@ -1,14 +1,16 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Customer\CatalogController;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\Customer\HomeController;
-use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\BarangController;
-use App\Http\Controllers\Admin\VerifikasiKtpController;
-use App\Http\Controllers\Customer\PesananController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PemesananController;
+use App\Http\Controllers\Admin\VerifikasiKtpController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Customer\BookingController;
+use App\Http\Controllers\Customer\CartController;
+use App\Http\Controllers\Customer\CatalogController;
+use App\Http\Controllers\Customer\HomeController;
+use App\Http\Controllers\Customer\PesananController;
+use Illuminate\Support\Facades\Route;
 
 // Rute Halaman Utama (Katalog) bisa diakses siapa saja, termasuk pengguna yang belum login
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -16,6 +18,13 @@ Route::get('/kontak', [HomeController::class, 'contact'])->name('contact');
 Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/katalog/{item}', [CatalogController::class, 'show'])->name('catalog.show');
 Route::get('/katalog/{item}/cek-stok', [CatalogController::class, 'checkStock'])->name('catalog.check-stock');
+
+// Keranjang Pesanan (Session-based)
+Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
+Route::post('/keranjang/tambah', [CartController::class, 'add'])->name('cart.add');
+Route::post('/keranjang/periode', [CartController::class, 'updatePeriod'])->name('cart.period');
+Route::patch('/keranjang/{item}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/keranjang/{item}', [CartController::class, 'remove'])->name('cart.remove');
 
 Route::middleware('auth')->group(function () {
     Route::get('/pesanan/{pemesanan}', [PesananController::class, 'show'])->name('pesanan.show');
@@ -52,6 +61,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/beranda', function () {
         return 'Selamat datang di Halaman Utama Pelanggan EventRent';
     })->name('pelanggan.home');
+
+
+    // Pemesanan & Antrean Pelanggan (UC-08, UC-09, UC-11)
+    Route::get('/riwayat', [BookingController::class, 'index'])->name('bookings.index');
+    Route::post('/pemesanan', [BookingController::class, 'store'])->name('bookings.store');
+    Route::post('/pemesanan/{booking}/ajukan-ulang', [BookingController::class, 'resubmit'])->name('bookings.resubmit');
+    Route::post('/antrean', [BookingController::class, 'enqueue'])->name('queue.store');
+    Route::delete('/antrean/{queue}', [BookingController::class, 'cancelQueue'])->name('queue.cancel');
 
     // Rute logout global (mendukung POST dari form Blade maupun GET)
     Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');

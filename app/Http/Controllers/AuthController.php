@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\EmailVerificationCode;
 use App\Models\User;
+use App\Services\CartStorageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -12,6 +13,10 @@ use Illuminate\Support\Facades\Storage;
 
 class AuthController extends Controller
 {
+    public function __construct(
+        protected CartStorageService $cartStorage
+    ) {}
+
     public function showRegistrationForm()
     {
         return view('auth.register');
@@ -269,6 +274,10 @@ class AuthController extends Controller
                 Auth::logout();
 
                 return redirect()->route('verification.pending');
+            }
+
+            if ($user->peran === 'pelanggan') {
+                $this->cartStorage->syncOnLogin($user->id);
             }
 
             return $user->peran === 'admin'

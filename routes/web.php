@@ -11,6 +11,7 @@ use App\Http\Controllers\Customer\CatalogController;
 use App\Http\Controllers\Customer\HomeController;
 use App\Http\Controllers\Customer\PesananController;
 use App\Http\Controllers\Customer\ProfileController;
+use App\Http\Controllers\Admin\LaporanKerusakanController;
 use Illuminate\Support\Facades\Route;
 
 // Rute Halaman Utama (Katalog) bisa diakses siapa saja, termasuk pengguna yang belum login
@@ -99,8 +100,11 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/verifikasi-ktp/{user}/foto', [VerifikasiKtpController::class, 'photo'])->name('ktp.photo');
         Route::post('/verifikasi-ktp/{user}/setujui', [VerifikasiKtpController::class, 'approve'])->name('ktp.approve');
         Route::post('/verifikasi-ktp/{user}/tolak', [VerifikasiKtpController::class, 'reject'])->name('ktp.reject');
+
         Route::get('/pemesanan', [PemesananController::class, 'index'])->name('pesanan.index');
-        //Route::view('/barang', 'admin.dashboard')->name('barang.index');
         Route::resource('barang', BarangController::class)->except(['show']);
-        Route::view('/laporan-kerusakan', 'admin.dashboard')->name('kerusakan.index');
+
+        Route::get('/laporan-kerusakan', [LaporanKerusakanController::class, 'index'])->name('kerusakan.index');
+        Route::get('/laporan-kerusakan/{laporan}/foto', [LaporanKerusakanController::class, 'foto'])->name('kerusakan.foto');
+        Route::put('/laporan-kerusakan/{laporan}', [LaporanKerusakanController::class, 'update'])->name('kerusakan.update');
     });

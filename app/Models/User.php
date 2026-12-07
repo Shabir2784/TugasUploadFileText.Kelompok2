@@ -47,6 +47,13 @@ class User extends Authenticatable
             'percobaan_verifikasi_email' => 'integer',
         ];
     }
+    public function pembayaranDiverifikasi()
+    {
+        return $this->hasMany(
+            Pembayaran::class,
+            'diverifikasi_oleh'
+        );
+    }
 
     public function getAuthPassword(): string
     {

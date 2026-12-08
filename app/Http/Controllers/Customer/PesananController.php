@@ -15,6 +15,7 @@ class PesananController extends Controller
             'user',
             'detailPemesanans.barang',
             'detailPemesanans.kerusakans',
+            'pembayaran',
         ]);
 
         return view('customer.pesanan.show', [
@@ -59,14 +60,26 @@ class PesananController extends Controller
             ->with('success', 'Laporan kerusakan berhasil dikirim dan diteruskan ke Admin.');
     }
 
+    
     public function kondisiBaik(Request $request, Pemesanan $pemesanan)
     {
+        if ($pemesanan->status !== 'menunggu_pengembalian') {
+            return back()->with(
+                'error',
+                'Pemesanan ini belum dapat dikonfirmasi pengembaliannya.'
+            );
+        }
+
         $pemesanan->update([
-            'status' => 'selesai',
+            'status' => 'menunggu_pemeriksaan',
         ]);
 
         return redirect()
             ->route('pesanan.show', $pemesanan)
-            ->with('success', 'Konfirmasi barang dalam kondisi baik berhasil disimpan.');
+            ->with(
+                'success',
+                'Konfirmasi pengembalian berhasil dikirim. Menunggu pemeriksaan Admin.'
+            );
     }
+
 }

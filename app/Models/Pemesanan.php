@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Pemesanan extends Model
 {
@@ -42,5 +43,9 @@ class Pemesanan extends Model
     public function detailPemesanans(): HasMany
     {
         return $this->hasMany(DetailPemesanan::class, 'pemesanan_id');
+    }
+    public function pembayaran(): HasOne
+    {
+        return $this->hasOne(Pembayaran::class);
     }
 }

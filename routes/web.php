@@ -12,6 +12,7 @@ use App\Http\Controllers\Customer\HomeController;
 use App\Http\Controllers\Customer\PesananController;
 use App\Http\Controllers\Customer\ProfileController;
 use App\Http\Controllers\Admin\LaporanKerusakanController;
+use App\Http\Controllers\Customer\PembayaranController;
 use Illuminate\Support\Facades\Route;
 
 // Rute Halaman Utama (Katalog) bisa diakses siapa saja, termasuk pengguna yang belum login
@@ -84,6 +85,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/profil/password', [ProfileController::class, 'editPassword'])->name('profil.password');
         // Proses Update Password
         Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password.update');
+
+        // Pembayaran Pelanggan
+        Route::get('/pesanan/{pemesanan}/pembayaran', [PembayaranController::class, 'show'])->name('pembayaran.show');
+        Route::post('/pesanan/{pemesanan}/pembayaran', [PembayaranController::class, 'store'])->name('pembayaran.store');
     });
     
 
@@ -107,4 +112,11 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/laporan-kerusakan', [LaporanKerusakanController::class, 'index'])->name('kerusakan.index');
         Route::get('/laporan-kerusakan/{laporan}/foto', [LaporanKerusakanController::class, 'foto'])->name('kerusakan.foto');
         Route::put('/laporan-kerusakan/{laporan}', [LaporanKerusakanController::class, 'update'])->name('kerusakan.update');
+
+        Route::post('/pemesanan/{pemesanan}/setujui', [PemesananController::class, 'setujui'])->name('pesanan.setujui');
+        Route::post('/pemesanan/{pemesanan}/tolak', [PemesananController::class, 'tolak'])->name('pesanan.tolak');
+
+        Route::post('/pembayaran/{pembayaran}/verifikasi', [PemesananController::class, 'verifikasiPembayaran'])->name('pembayaran.verifikasi');
+        Route::post('/pembayaran/{pembayaran}/tolak', [PemesananController::class, 'tolakPembayaran'])->name('pembayaran.tolak');
+        Route::post('/pemesanan/{pemesanan}/konfirmasi-pengembalian',[PemesananController::class, 'konfirmasiPengembalian'])->name('pesanan.konfirmasi-pengembalian');
     });

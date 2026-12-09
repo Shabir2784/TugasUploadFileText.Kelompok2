@@ -7,9 +7,11 @@ use App\Mail\RegistrationRejected;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class VerifikasiKtpController extends Controller
 {
@@ -90,7 +92,19 @@ class VerifikasiKtpController extends Controller
             return back()->with('error', 'Pengguna tidak memenuhi syarat untuk ditolak.');
         }
 
-        Mail::to($user->email)->send(new RegistrationRejected($validated['alasan_penolakan'] ?? null));
+        try {
+            Mail::to($user->email)->send(new RegistrationRejected($validated['alasan_penolakan'] ?? null));
+        } catch (TransportExceptionInterface $exception) {
+            Log::error('Gagal mengirim email penolakan pendaftaran.', [
+                'user_id' => $user->id,
+                'exception' => $exception,
+            ]);
+
+            return back()->with(
+                'error',
+                'Email penolakan gagal dikirim. Pendaftaran belum dihapus; periksa konfigurasi SMTP lalu coba lagi.'
+            );
+        }
 
         DB::transaction(function () use ($user) {
             if ($user->berkas_ktp && Storage::disk('local')->exists($user->berkas_ktp)) {

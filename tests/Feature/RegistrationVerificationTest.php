@@ -7,10 +7,13 @@ use App\Mail\RegistrationRejected;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Mail\PendingMail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
 class RegistrationVerificationTest extends TestCase
@@ -235,6 +238,55 @@ class RegistrationVerificationTest extends TestCase
             'email' => 'retry@example.com',
             'email_verified_at' => null,
         ]);
+    }
+
+    public function test_admin_rejection_keeps_registration_when_rejection_email_fails(): void
+    {
+        Storage::fake('local');
+
+        $admin = $this->createAdmin();
+        $ktpPath = UploadedFile::fake()->image('ktp.jpg')->store('ktp', 'local');
+        $user = User::create([
+            'nama' => 'Pelanggan Menunggu',
+            'email' => 'mail-failure@example.com',
+            'kata_sandi' => 'Password123!',
+            'peran' => 'pelanggan',
+            'status_verifikasi' => 'menunggu',
+            'email_verified_at' => now(),
+            'berkas_ktp' => $ktpPath,
+        ]);
+
+        $pendingMail = \Mockery::mock(PendingMail::class);
+        $pendingMail->shouldReceive('send')
+            ->once()
+            ->with(\Mockery::type(RegistrationRejected::class))
+            ->andThrow(new TransportException('SMTP authentication failed'));
+
+        Mail::shouldReceive('to')
+            ->once()
+            ->with($user->email)
+            ->andReturn($pendingMail);
+        Log::shouldReceive('error')
+            ->once()
+            ->with('Gagal mengirim email penolakan pendaftaran.', \Mockery::on(
+                fn (array $context) => $context['user_id'] === $user->id
+                    && $context['exception'] instanceof TransportException
+            ));
+
+        $this->actingAs($admin)
+            ->post(route('admin.ktp.reject', $user), ['alasan_penolakan' => 'Foto KTP tidak terbaca.'])
+            ->assertRedirect()
+            ->assertSessionHas(
+                'error',
+                'Email penolakan gagal dikirim. Pendaftaran belum dihapus; periksa konfigurasi SMTP lalu coba lagi.'
+            );
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'status_verifikasi' => 'menunggu',
+            'berkas_ktp' => $ktpPath,
+        ]);
+        Storage::disk('local')->assertExists($ktpPath);
     }
 
     private function createAdmin(): User
